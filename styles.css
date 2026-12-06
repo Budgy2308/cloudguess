@@ -176,7 +176,6 @@ input::placeholder { color: #777; }
 .player-panel.is-revealed .track-meta { margin-bottom: 6px; }
 .game-card.is-revealed .guess-form { display: none; }
 .game-card.is-revealed .feedback.success { display: none; }
-.game-card.is-missed .track-title { color: var(--red); }
 .track-title { overflow: hidden; margin: 0; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .track-artist { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
 .controls { display: flex; width: 100%; justify-content: center; gap: 8px; margin-top: 8px; }

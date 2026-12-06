@@ -767,18 +767,14 @@
     } else {
       pausePreview();
       wrongGuessCount += 1;
-      if (wrongGuessCount >= 6) {
+      if (wrongGuessCount >= 6 || clipStage >= CLIP_STEPS.length - 1) {
         markSoundMissed();
         return;
       }
-      if (clipStage < CLIP_STEPS.length - 1) {
-        clipStage += 1;
-        previewLimit += CLIP_STEPS[clipStage];
-        updateClipMeter();
-        setFeedback("Wrong — the next clip is unlocked.", "error");
-      } else {
-        setFeedback("Not quite — try again.", "error");
-      }
+      clipStage += 1;
+      previewLimit += CLIP_STEPS[clipStage];
+      updateClipMeter();
+      setFeedback("Wrong — the next clip is unlocked.", "error");
         widget?.seekTo(0);
       guessInput.select();
     }

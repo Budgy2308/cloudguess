@@ -39,6 +39,7 @@
   let playCheckTimer = null;
   let loadCheckTimer = null;
   let trackResolutionTimer = null;
+  let fadeOutTimer = null;
   let confettiTimer = null;
   let suggestionCloseTimer = null;
   let clipStage = 0;
@@ -46,6 +47,8 @@
   let previewLimit = CLIP_STEPS[0];
   let isPlaying = false;
   let isRevealed = false;
+  let fadeOnNext = false;
+  let isFadingToNext = false;
   let isReady = false;
   let hasArtwork = false;
   let isResolvingTracks = false;
@@ -219,9 +222,12 @@
     window.clearTimeout(playCheckTimer);
     window.clearTimeout(loadCheckTimer);
     window.clearTimeout(trackResolutionTimer);
+    window.clearTimeout(fadeOutTimer);
     playCheckTimer = null;
     loadCheckTimer = null;
     trackResolutionTimer = null;
+    fadeOutTimer = null;
+    isFadingToNext = false;
   };
 
   const updateControls = () => {
@@ -230,7 +236,7 @@
     playButton.hidden = isRevealed;
     guessInput.disabled = !enabled || isRevealed;
     guessButton.disabled = !enabled || isRevealed;
-    skipButton.disabled = !enabled;
+    skipButton.disabled = !enabled || isFadingToNext;
     skipButton.textContent = isRevealed ? "Weiter" : "Skip";
     skipButton.setAttribute("aria-label", isRevealed ? "Zum nächsten Song" : "Mehr vom Song hören");
     playButton.classList.toggle("is-playing", isPlaying);
@@ -352,6 +358,7 @@
     closeTrackOptions();
     const wasPlaying = isPlaying;
     isRevealed = true;
+    fadeOnNext = type === "success";
     cleanupTimers();
     widget?.seekTo(0);
     if (!wasPlaying) {
@@ -381,6 +388,7 @@
     currentSound = sound;
     isPlaying = false;
     isRevealed = false;
+    fadeOnNext = false;
     isReady = false;
     wrongGuessCount = 0;
     document.getElementById("player-panel").classList.remove("is-revealed");
@@ -438,6 +446,35 @@
     const next = remaining[Math.floor(Math.random() * remaining.length)];
     playedSounds.add(soundKey(next));
     loadSound(next);
+  };
+
+  const fadeOutAndNext = () => {
+    const startVolume = Number(volumeSlider.value);
+    if (!widget || !isReady || isFadingToNext) return;
+    if (startVolume <= 0) {
+      nextSound();
+      return;
+    }
+
+    isFadingToNext = true;
+    updateControls();
+    const startedAt = performance.now();
+    const fadeDuration = 800;
+    const fadeStep = () => {
+      const progress = Math.min((performance.now() - startedAt) / fadeDuration, 1);
+      const easedProgress = progress * progress * (3 - 2 * progress);
+      widget.setVolume(Math.round(startVolume * (1 - easedProgress)));
+      if (progress === 1) {
+        fadeOutTimer = null;
+        isFadingToNext = false;
+        fadeOnNext = false;
+        nextSound();
+        return;
+      }
+      fadeOutTimer = window.setTimeout(fadeStep, 40);
+    };
+
+    fadeStep();
   };
 
   const markSoundMissed = () => {
@@ -685,7 +722,8 @@
   skipButton.addEventListener("click", () => {
     if (!widget || !isReady) return;
     if (isRevealed) {
-      nextSound();
+      if (fadeOnNext) fadeOutAndNext();
+      else nextSound();
       return;
     }
     if (clipStage >= CLIP_STEPS.length - 1) {

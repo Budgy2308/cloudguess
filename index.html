@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111111" />
-    <meta name="description" content="Füge ein öffentliches SoundCloud-Set ein, höre kurze Ausschnitte und errate die Songs. Kostenloses Musikquiz direkt im Browser." />
+    <meta name="description" content="Paste a public SoundCloud set, listen to short clips, and guess the songs. Play the free music quiz in your browser." />
     <link rel="canonical" href="https://budgy2308.github.io/cloudguess/" />
     <title>CloudGuess — Guess the song</title>
     <link
@@ -21,7 +21,7 @@
         <h1 id="page-title">Guess the song</h1>
       </section>
 
-      <section class="game-card" aria-label="Musikquiz">
+      <section class="game-card" aria-label="Music quiz">
         <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
         <div class="card-content">
           <form id="set-form" class="set-form">
@@ -33,13 +33,13 @@
                 <input id="set-url" type="url" value="https://soundcloud.com/budgy-2308/sets/roadtripintosunset" placeholder="https://soundcloud.com/…/sets/…" autocomplete="url" required />
               </div>
               <button class="load-button" type="submit">
-                <span>Set laden</span>
+                <span>Load set</span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </button>
             </div>
           </form>
 
-          <div class="clip-meter" id="clip-meter" role="group" aria-label="Freigeschaltete Hörabschnitte">
+          <div class="clip-meter" id="clip-meter" role="group" aria-label="Unlocked listening clips">
             <div class="clip-segment active" aria-current="step">
               <span class="clip-label">100ms</span>
               <span class="clip-bar"></span>
@@ -77,7 +77,7 @@
                   <svg class="pause-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
                   <span id="play-label">Play</span>
                 </button>
-                <button class="control-button primary skip-button" id="skip-button" type="button" aria-label="Mehr vom Song hören">Skip</button>
+                <button class="control-button primary skip-button" id="skip-button" type="button" aria-label="Listen to more of the song">Skip</button>
               </div>
             </div>
           </div>
@@ -85,11 +85,11 @@
           <form id="guess-form" class="guess-form">
             <div class="input-row">
               <div class="guess-input-wrap">
-                <input id="guess-input" type="text" placeholder="Song suchen oder auswählen" autocomplete="off" aria-autocomplete="list" aria-controls="track-options" aria-expanded="false" disabled />
+                <input id="guess-input" type="text" placeholder="Search or select a song" autocomplete="off" aria-autocomplete="list" aria-controls="track-options" aria-expanded="false" disabled />
                 <span class="keyboard-hint" aria-hidden="true">↵</span>
-                <div class="track-options" id="track-options" role="listbox" aria-label="Songs der Playlist" hidden></div>
+                <div class="track-options" id="track-options" role="listbox" aria-label="Playlist tracks" hidden></div>
               </div>
-              <button class="guess-button" type="submit" disabled>Raten</button>
+              <button class="guess-button" type="submit" disabled>Guess</button>
             </div>
           </form>
           <p class="feedback" id="feedback" aria-live="polite"></p>
@@ -97,32 +97,32 @@
       </section>
 
       <section class="results-screen" id="results-screen" aria-labelledby="results-title" hidden>
-        <div class="confetti-layer" id="results-confetti-layer" aria-hidden="true"></div>
-        <h2 id="results-title" class="sr-only">Ergebnis</h2>
+        <div class="confetti-layer results-confetti-layer" id="results-confetti-layer" aria-hidden="true"></div>
+        <h2 id="results-title" class="sr-only">Results</h2>
         <p class="results-summary" id="results-summary"></p>
         <div class="result-chart">
           <ol class="result-bars" id="result-bars"></ol>
         </div>
         <div class="results-actions">
-          <button class="result-button" id="share-score-button" type="button">Score teilen</button>
-          <button class="result-button primary" id="continue-button" type="button">Weiter</button>
+          <button class="result-button" id="share-score-button" type="button">Share score</button>
+          <button class="result-button primary" id="continue-button" type="button">Continue</button>
         </div>
         <p class="result-share-status" id="result-share-status" role="status" aria-live="polite"></p>
       </section>
 
     </main>
 
-    <footer class="site-footer" aria-label="Lautstärke">
+    <footer class="site-footer" aria-label="Volume">
       <span class="footer-brand">CloudGuess</span>
       <svg class="volume-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
         <path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </svg>
-      <label class="sr-only" for="volume-slider">Lautstärke</label>
-      <input class="volume-slider" id="volume-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Lautstärke" />
+      <label class="sr-only" for="volume-slider">Volume</label>
+      <input class="volume-slider" id="volume-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Volume" />
       <output class="volume-value" id="volume-value" for="volume-slider">50%</output>
     </footer>
 
-    <iframe id="soundcloud-frame" title="SoundCloud-Audioplayer" allow="autoplay; encrypted-media" scrolling="no" frameborder="no"></iframe>
+    <iframe id="soundcloud-frame" title="SoundCloud audio player" allow="autoplay; encrypted-media" scrolling="no" frameborder="no"></iframe>
   </body>
 </html>

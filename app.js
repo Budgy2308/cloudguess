@@ -65,7 +65,7 @@
 
   const formatDuration = (seconds) => seconds < 1
     ? `${Math.round(seconds * 1000)} ms`
-    : `${seconds.toLocaleString("de-DE")} s`;
+    : `${seconds.toLocaleString("en-US")} s`;
 
   const getResultRows = () => {
     let totalDuration = 0;
@@ -77,7 +77,7 @@
         order: index
       };
     });
-    rows.push({ label: "Nicht erraten", count: skippedGuessCount, order: rows.length });
+    rows.push({ label: "Missed", count: skippedGuessCount, order: rows.length });
     return rows
       .filter((row) => row.count > 0)
       .sort((a, b) => b.count - a.count || a.order - b.order);
@@ -86,12 +86,12 @@
   const renderResults = () => {
     const rows = getResultRows();
     const maximum = Math.max(1, sounds.length);
-    resultsSummary.textContent = `${correctGuessCount} von ${sounds.length} Songs richtig erraten.`;
+    resultsSummary.textContent = `${correctGuessCount} of ${sounds.length} songs guessed correctly.`;
     resultBars.replaceChildren(...rows.map((result, index) => {
       const row = document.createElement("li");
       row.className = "result-bar-row";
       if (index === 0) row.classList.add("is-highest");
-      row.setAttribute("aria-label", `${result.label}: ${result.count} Lieder`);
+      row.setAttribute("aria-label", `${result.label}: ${result.count} tracks`);
 
       const label = document.createElement("span");
       label.className = "result-bar-label";
@@ -118,7 +118,7 @@
       .filter((row) => row.count > 0)
       .map((row) => `${row.label}: ${row.count}`)
       .join("\n");
-    return [`CloudGuess: ${correctGuessCount} von ${sounds.length} Songs richtig.`, breakdown]
+    return [`CloudGuess: ${correctGuessCount} of ${sounds.length} songs guessed correctly.`, breakdown]
       .filter(Boolean)
       .join("\n");
   };
@@ -149,7 +149,7 @@
       if (shareUrl) shareData.url = shareUrl;
       try {
         await navigator.share(shareData);
-        resultShareStatus.textContent = "Score geteilt.";
+        resultShareStatus.textContent = "Score shared.";
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
@@ -159,10 +159,10 @@
 
     try {
       await copyScore([text, shareUrl].filter(Boolean).join("\n"));
-      resultShareStatus.textContent = "Score kopiert — du kannst ihn jetzt einfügen.";
+      resultShareStatus.textContent = "Score copied — you can paste it now.";
     } catch (error) {
       console.error("Could not copy the CloudGuess score.", error);
-      resultShareStatus.textContent = "Score konnte nicht kopiert werden.";
+      resultShareStatus.textContent = "Could not copy the score.";
     }
   };
 
@@ -173,7 +173,7 @@
     gameCard.hidden = true;
     resultsScreen.hidden = false;
     if (correctGuessCount > sounds.length / 2) {
-      celebrate(resultsConfettiLayer, resultsScreen);
+      celebrate(resultsConfettiLayer, resultsScreen, { pieceCount: 48, duration: 2400 });
     }
   };
 
@@ -224,7 +224,7 @@
 
   const setLoading = (loading) => {
     loadButton.disabled = loading;
-    loadButton.querySelector("span").textContent = loading ? "Wird geladen…" : "Set laden";
+    loadButton.querySelector("span").textContent = loading ? "Loading…" : "Load set";
   };
 
   const cleanupTimers = () => {
@@ -246,8 +246,8 @@
     guessInput.disabled = !enabled || isRevealed;
     guessButton.disabled = !enabled || isRevealed;
     skipButton.disabled = !enabled || isFadingToNext;
-    skipButton.textContent = isRevealed ? "Weiter" : "Skip";
-    skipButton.setAttribute("aria-label", isRevealed ? "Zum nächsten Song" : "Mehr vom Song hören");
+    skipButton.textContent = isRevealed ? "Continue" : "Skip";
+    skipButton.setAttribute("aria-label", isRevealed ? "Go to the next song" : "Listen to more of the song");
     playButton.classList.toggle("is-playing", isPlaying);
     playLabel.textContent = isPlaying ? "Pause" : "Play";
   };
@@ -341,13 +341,14 @@
     window.requestAnimationFrame(() => trackOptions.classList.add("is-open"));
   };
 
-  const celebrate = (layer, target) => {
+  const celebrate = (layer, target, { pieceCount = 24, duration = 1200 } = {}) => {
     const colors = ["#ef4444", "#ff6868", "#c92f38"];
     layer.replaceChildren();
-    for (let index = 0; index < 24; index += 1) {
+    for (let index = 0; index < pieceCount; index += 1) {
       const piece = document.createElement("span");
       piece.className = "confetti-piece";
       piece.style.left = `${Math.random() * 100}%`;
+      piece.style.animationDuration = `${duration}ms`;
       piece.style.backgroundColor = colors[index % colors.length];
       piece.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
       piece.style.setProperty("--rotation", `${Math.random() * 540 - 270}deg`);
@@ -359,7 +360,7 @@
     confettiTimer = window.setTimeout(() => {
       layer.replaceChildren();
       target.classList.remove("is-correct");
-    }, 1400);
+    }, duration + 200);
   };
 
   const revealAnswer = (message, type = "", showCelebration = true) => {
@@ -374,13 +375,13 @@
       widget?.play();
       playCheckTimer = window.setTimeout(() => {
         if (isRevealed && !isPlaying) {
-          setFeedback("SoundCloud hat die Wiedergabe nicht gestartet.", "error");
+          setFeedback("SoundCloud couldn't start playback.", "error");
         }
       }, 1500);
     }
     gameCard.classList.add("is-revealed");
-    trackTitle.textContent = currentSound.title || "Unbekannter Titel";
-    trackArtist.textContent = currentSound.user?.username || "Unbekannter Artist";
+    trackTitle.textContent = currentSound.title || "Unknown title";
+    trackArtist.textContent = currentSound.user?.username || "Unknown artist";
     document.getElementById("player-panel").classList.add("is-revealed");
     artworkWrap.hidden = !hasArtwork;
     artworkWrap.href = currentSound.permalink_url;
@@ -491,7 +492,7 @@
     pausePreview();
     skippedGuessCount += 1;
     gameCard.classList.add("is-missed");
-    revealAnswer("Nicht erraten.", "error", false);
+    revealAnswer("Not guessed.", "error", false);
   };
 
   const resolvePlaylistSounds = (loadedSounds, generation) => {
@@ -514,7 +515,7 @@
       skippedGuessCount = 0;
       setLoading(false);
       if (!sounds.length) {
-        setFeedback("In diesem Link wurden keine abspielbaren Tracks gefunden. Prüfe, ob das Set öffentlich ist.", "error");
+        setFeedback("No playable tracks were found in this link. Check that the set is public.", "error");
         return;
       }
       nextSound();
@@ -542,7 +543,7 @@
         return;
       }
 
-      setFeedback(`Lade Songtitel ${candidateIndex} / ${candidates.length} …`);
+      setFeedback(`Loading track title ${candidateIndex} / ${candidates.length}…`);
       let settled = false;
       const settle = (sound) => {
         if (settled) return;
@@ -598,7 +599,7 @@
     window.clearTimeout(playCheckTimer);
     playCheckTimer = window.setTimeout(() => {
       if (!isPlaying) {
-        setFeedback("SoundCloud hat die Wiedergabe nicht gestartet.", "error");
+        setFeedback("SoundCloud couldn't start playback.", "error");
       }
     }, 1500);
   };
@@ -637,7 +638,7 @@
       window.clearTimeout(loadCheckTimer);
       loadCheckTimer = null;
       setLoading(false);
-      setFeedback("SoundCloud kann diesen Track gerade nicht abspielen.", "error");
+      setFeedback("SoundCloud can't play this track right now.", "error");
     });
   };
 
@@ -659,7 +660,7 @@
       if (generation !== setGeneration) return;
       loadCheckTimer = null;
       setLoading(false);
-      setFeedback("SoundCloud hat das Set nicht geladen. Prüfe den Link und versuche es erneut.", "error");
+      setFeedback("SoundCloud couldn't load the set. Check the link and try again.", "error");
     }, 12000);
 
     if (!widget) {
@@ -683,11 +684,11 @@
     gameCard.hidden = false;
     const url = setUrlInput.value.trim();
     if (!/^https?:\/\/(www\.)?soundcloud\.com\//i.test(url)) {
-      setFeedback("Bitte füge einen gültigen SoundCloud-Link ein.", "error");
+      setFeedback("Please enter a valid SoundCloud link.", "error");
       return;
     }
     if (!window.SC?.Widget) {
-      setFeedback("SoundCloud ist gerade nicht erreichbar. Bitte lade die Seite neu und versuche es erneut.", "error");
+      setFeedback("SoundCloud is unavailable right now. Reload the page and try again.", "error");
       return;
     }
     if (loadButton.disabled) return;
@@ -756,13 +757,13 @@
     const guess = normalize(guessInput.value);
     const answer = normalize(currentSound.title || "");
     if (!guess) {
-      setFeedback("Gib zuerst deinen Tipp ein.", "error");
+      setFeedback("Enter a guess first.", "error");
       return;
     }
     if (answer && (guess === answer || answer.includes(guess) || guess.includes(answer))) {
       correctGuessCount += 1;
       resultCounts[clipStage] += 1;
-      revealAnswer(`Richtig! Der Track ist „${currentSound.title}“.`, "success");
+      revealAnswer(`Correct! The track is “${currentSound.title}.”`, "success");
     } else {
       pausePreview();
       wrongGuessCount += 1;
@@ -774,9 +775,9 @@
         clipStage += 1;
         previewLimit += CLIP_STEPS[clipStage];
         updateClipMeter();
-        setFeedback("Falsch — nächster Abschnitt frei.", "error");
+        setFeedback("Wrong — the next clip is unlocked.", "error");
       } else {
-        setFeedback("Noch nicht ganz — versuch es nochmal.", "error");
+        setFeedback("Not quite — try again.", "error");
       }
         widget?.seekTo(0);
       guessInput.select();

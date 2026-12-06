@@ -23,6 +23,8 @@ h1 { margin: 0; font-size: clamp(32px, 7vw, 46px); font-weight: 700; letter-spac
   background: #191919;
 }
 .results-screen[hidden] { display: none; }
+.confetti-layer.results-confetti-layer { position: fixed; z-index: 100; inset: 0; overflow: hidden; border-radius: 0; }
+.results-confetti-layer .confetti-piece { width: 8px; height: 12px; --fall-distance: 100vh; }
 .results-summary { margin: 5px 0 0; color: #aaa; font-size: 12px; }
 .result-chart { margin-top: 20px; }
 .result-bar-row {
@@ -69,7 +71,7 @@ h1 { margin: 0; font-size: clamp(32px, 7vw, 46px); font-weight: 700; letter-spac
 .confetti-layer { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .confetti-piece { position: absolute; top: -12px; width: 6px; height: 10px; border-radius: 1px; animation: confetti-fall 1.2s ease-in forwards; animation-delay: var(--delay); }
 @keyframes confetti-fall {
-  to { opacity: 0; transform: translate3d(var(--drift), 340px, 0) rotate(var(--rotation)); }
+  to { opacity: 0; transform: translate3d(var(--drift), var(--fall-distance, 340px), 0) rotate(var(--rotation)); }
 }
 .set-form label, .guess-form label, .form-hint, .keyboard-hint { display: none; }
 .input-row { display: flex; gap: 8px; }

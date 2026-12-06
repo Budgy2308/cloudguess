@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111111" />
+    <title>CloudGuess — Guess the song</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://w.soundcloud.com/player/api.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Guess the song</h1>
+      </section>
+
+      <section class="game-card" aria-label="Musikquiz">
+        <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+        <div class="card-content">
+          <form id="set-form" class="set-form">
+            <div class="input-row">
+              <div class="url-input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10.5 13.5a4.25 4.25 0 0 0 6.01 0l2.25-2.25a4.25 4.25 0 0 0-6.01-6.01L11.5 6.5m2 4a4.25 4.25 0 0 0-6.01 0l-2.25 2.25a4.25 4.25 0 0 0 6.01 6.01L12.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <input id="set-url" type="url" value="https://soundcloud.com/budgy-2308/sets/roadtripintosunset" placeholder="https://soundcloud.com/…/sets/…" autocomplete="url" required />
+              </div>
+              <button class="load-button" type="submit">
+                <span>Set laden</span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </form>
+
+          <div class="clip-meter" id="clip-meter" role="group" aria-label="Freigeschaltete Hörabschnitte">
+            <div class="clip-segment active" aria-current="step">
+              <span class="clip-label">100ms</span>
+              <span class="clip-bar"></span>
+            </div>
+            <div class="clip-segment">
+              <span class="clip-label">+400ms</span>
+              <span class="clip-bar"></span>
+            </div>
+            <div class="clip-segment">
+              <span class="clip-label">+1.5s</span>
+              <span class="clip-bar"></span>
+            </div>
+            <div class="clip-segment">
+              <span class="clip-label">+4s</span>
+              <span class="clip-bar"></span>
+            </div>
+            <div class="clip-segment">
+              <span class="clip-label">+10s</span>
+              <span class="clip-bar"></span>
+            </div>
+          </div>
+
+          <div class="player-panel" id="player-panel">
+            <a class="artwork-wrap" id="artwork-wrap" target="_blank" rel="noreferrer" hidden>
+              <img id="artwork" class="artwork" alt="" hidden />
+            </a>
+            <div class="track-area">
+              <div class="track-meta">
+                <p class="track-title" id="track-title"></p>
+                <p class="track-artist" id="track-artist"></p>
+              </div>
+              <div class="controls">
+                <button class="control-button primary" id="play-button" type="button" disabled>
+                  <svg class="play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" /></svg>
+                  <svg class="pause-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+                  <span id="play-label">Play</span>
+                </button>
+                <button class="control-button primary skip-button" id="skip-button" type="button" aria-label="Mehr vom Song hören">Skip</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="guess-form" class="guess-form">
+            <div class="input-row">
+              <div class="guess-input-wrap">
+                <input id="guess-input" type="text" placeholder="Song suchen oder auswählen" autocomplete="off" aria-autocomplete="list" aria-controls="track-options" aria-expanded="false" disabled />
+                <span class="keyboard-hint" aria-hidden="true">↵</span>
+                <div class="track-options" id="track-options" role="listbox" aria-label="Songs der Playlist" hidden></div>
+              </div>
+              <button class="guess-button" type="submit" disabled>Raten</button>
+            </div>
+          </form>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="results-screen" id="results-screen" aria-labelledby="results-title" hidden>
+        <h2 id="results-title" class="sr-only">Ergebnis</h2>
+        <p class="results-summary" id="results-summary"></p>
+        <div class="result-chart">
+          <ol class="result-bars" id="result-bars"></ol>
+        </div>
+        <div class="results-actions">
+          <button class="result-button" id="share-score-button" type="button">Score teilen</button>
+          <button class="result-button primary" id="continue-button" type="button">Weiter</button>
+        </div>
+        <p class="result-share-status" id="result-share-status" role="status" aria-live="polite"></p>
+      </section>
+
+    </main>
+
+    <footer class="site-footer" aria-label="Lautstärke">
+      <span class="footer-brand">CloudGuess</span>
+      <svg class="volume-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 10v4h4l5 4V6l-5 4H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        <path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <label class="sr-only" for="volume-slider">Lautstärke</label>
+      <input class="volume-slider" id="volume-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Lautstärke" />
+      <output class="volume-value" id="volume-value" for="volume-slider">50%</output>
+    </footer>
+
+    <iframe id="soundcloud-frame" title="SoundCloud-Audioplayer" allow="autoplay; encrypted-media" scrolling="no" frameborder="no"></iframe>
+  </body>
+</html>

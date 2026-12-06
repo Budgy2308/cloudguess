@@ -358,7 +358,7 @@
     closeTrackOptions();
     const wasPlaying = isPlaying;
     isRevealed = true;
-    fadeOnNext = type === "success";
+    fadeOnNext = true;
     cleanupTimers();
     widget?.seekTo(0);
     if (!wasPlaying) {

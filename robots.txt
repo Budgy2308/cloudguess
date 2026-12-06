@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://budgy2308.github.io/cloudguess/sitemap.xml

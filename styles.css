@@ -17,6 +17,7 @@ button { cursor: pointer; }
 h1 { margin: 0; font-size: clamp(32px, 7vw, 46px); font-weight: 700; letter-spacing: -2px; }
 .game-card { position: relative; overflow: visible; border-radius: 9px; background: #191919; }
 .results-screen {
+  position: relative;
   padding: 18px 16px 16px;
   border-radius: 9px;
   background: #191919;

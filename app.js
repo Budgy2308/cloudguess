@@ -20,6 +20,7 @@
   const artwork = document.getElementById("artwork");
   const gameCard = document.querySelector(".game-card");
   const resultsScreen = document.getElementById("results-screen");
+  const resultsConfettiLayer = document.getElementById("results-confetti-layer");
   const resultsSummary = document.getElementById("results-summary");
   const resultBars = document.getElementById("result-bars");
   const shareScoreButton = document.getElementById("share-score-button");
@@ -171,6 +172,9 @@
     resultShareStatus.textContent = "";
     gameCard.hidden = true;
     resultsScreen.hidden = false;
+    if (correctGuessCount > sounds.length / 2) {
+      celebrate(resultsConfettiLayer, resultsScreen);
+    }
   };
 
   const updateVolume = () => {
@@ -196,8 +200,13 @@
     resultCounts.fill(0);
     correctGuessCount = 0;
     skippedGuessCount = 0;
+    window.clearTimeout(confettiTimer);
+    confettiTimer = null;
+    confettiLayer.replaceChildren();
+    resultsConfettiLayer.replaceChildren();
     gameCard.classList.remove("is-missed");
     gameCard.classList.remove("is-revealed", "is-correct");
+    resultsScreen.classList.remove("is-correct");
     document.getElementById("player-panel").classList.remove("is-revealed");
     trackTitle.textContent = "";
     trackArtist.textContent = "";
@@ -332,9 +341,9 @@
     window.requestAnimationFrame(() => trackOptions.classList.add("is-open"));
   };
 
-  const celebrate = () => {
+  const celebrate = (layer, target) => {
     const colors = ["#ef4444", "#ff6868", "#c92f38"];
-    confettiLayer.replaceChildren();
+    layer.replaceChildren();
     for (let index = 0; index < 24; index += 1) {
       const piece = document.createElement("span");
       piece.className = "confetti-piece";
@@ -343,13 +352,13 @@
       piece.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
       piece.style.setProperty("--rotation", `${Math.random() * 540 - 270}deg`);
       piece.style.setProperty("--delay", `${Math.random() * 180}ms`);
-      confettiLayer.append(piece);
+      layer.append(piece);
     }
-    gameCard.classList.add("is-correct");
+    target.classList.add("is-correct");
     window.clearTimeout(confettiTimer);
     confettiTimer = window.setTimeout(() => {
-      confettiLayer.replaceChildren();
-      gameCard.classList.remove("is-correct");
+      layer.replaceChildren();
+      target.classList.remove("is-correct");
     }, 1400);
   };
 
@@ -377,7 +386,7 @@
     artworkWrap.href = currentSound.permalink_url;
     artwork.hidden = !hasArtwork;
     if (hasArtwork) artwork.classList.remove("guess-blur");
-    if (showCelebration) celebrate();
+    if (showCelebration) celebrate(confettiLayer, gameCard);
     setFeedback(message, type);
     updateControls();
   };
